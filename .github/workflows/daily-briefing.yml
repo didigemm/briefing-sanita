@@ -1,0 +1,96 @@
+name: Daily Briefing Sanità (07:00 Europe/Rome)
+
+on:
+  schedule:
+    # 07:00 Europe/Rome: 05:00 UTC in CEST (ora legale), 06:00 UTC in CET (ora solare).
+    # Lo step tz_guard garantisce esattamente 1 sola esecuzione al giorno alle 07:00 italiane.
+    - cron: "0 5 * * *"
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: daily-briefing-sanita
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Verifica orario 07:00 Europe/Rome (gestione DST CET/CEST)
+        id: tz_guard
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            ROME_HOUR=$(TZ="Europe/Rome" date +%H)
+            echo "Ora corrente Europe/Rome: ${ROME_HOUR}:$(TZ='Europe/Rome' date +%M)"
+            if [ "$ROME_HOUR" != "07" ]; then
+              echo "Skip: ora non corrispondente alle 07:00 Europe/Rome."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        if: steps.tz_guard.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        if: steps.tz_guard.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install ffmpeg and Python dependencies
+        if: steps.tz_guard.outputs.should_run == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install --upgrade pip -q
+          pip install -r requirements.txt -q
+
+      - name: Run news & podcast pipeline
+        if: steps.tz_guard.outputs.should_run == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+        run: |
+          python3 pipeline/run_all.py
+
+      - name: Commit updated briefing & archive
+        if: steps.tz_guard.outputs.should_run == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data docs/audio
+          if ! git diff --cached --quiet; then
+            TODAY=$(TZ="Europe/Rome" date +%Y-%m-%d)
+            git commit -m "chore(briefing): aggiornamento quotidiano ${TODAY}"
+            git push
+          else
+            echo "Nessuna modifica ai dati/audio da committare."
+          fi
+
+      - name: Setup GitHub Pages
+        if: steps.tz_guard.outputs.should_run == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: steps.tz_guard.outputs.should_run == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        if: steps.tz_guard.outputs.should_run == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Briefing Direzione Sanitaria">
+  <rect width="512" height="512" rx="112" fill="#0B6E6E"/>
+  <rect x="36" y="36" width="440" height="440" rx="84" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="6"/>
+  <!-- Minimalist clinical cross + audio pulse waveform -->
+  <path d="M224 128h64v96h96v64h-96v96h-64v-96h-96v-64h96z" fill="#FFFFFF" fill-opacity="0.18"/>
+  <path d="M120 264h46l28-68 42 132 42-104 30 40h84" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

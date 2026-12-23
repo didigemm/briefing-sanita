@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Briefing decisionale quotidiano e podcast da 3 minuti per la direzione sanitaria sul management del SSN italiano." />
+  <meta name="theme-color" content="#0B6E6E" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B1117" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Briefing SSN" />
+
+  <title>Briefing Direzione Sanitaria — SSN Management</title>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-kicker">SSN Management • Briefing 3 Min</div>
+        <h1 class="brand-title">Briefing Direzione Sanitaria</h1>
+        <p class="brand-meta" id="header-meta">Caricamento edizione odierna...</p>
+      </div>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Cambia tema chiaro o scuro" title="Cambia tema">
+        <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div id="archive-banner" class="archive-banner hidden" role="status">
+      <span id="archive-banner-text">Stai consultando un'edizione in archivio</span>
+      <button type="button" id="btn-back-today">Torna a oggi</button>
+    </div>
+
+    <!-- HERO PODCAST DEL GIORNO -->
+    <section class="podcast-card" aria-label="Podcast del Giorno">
+      <div class="podcast-header">
+        <div style="min-width: 0;">
+          <div class="podcast-eyebrow">Podcast del Giorno</div>
+          <h2 class="podcast-title" id="podcast-title">Briefing vocale giornaliero</h2>
+          <p class="podcast-updated" id="podcast-updated">Aggiornato alle --:--</p>
+        </div>
+        <div class="duration-pill" id="podcast-duration-badge" title="Durata reale del briefing audio">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+          </svg>
+          <span id="podcast-duration-text">--:--</span>
+        </div>
+      </div>
+
+      <audio id="audio-el" preload="metadata"></audio>
+
+      <div class="player-main">
+        <button type="button" class="btn-play" id="btn-play" aria-label="Riproduci o metti in pausa il briefing audio">
+          <svg id="icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="6,4 20,12 6,20"></polygon>
+          </svg>
+          <svg id="icon-pause" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+        </button>
+
+        <button type="button" class="btn-skip" id="btn-back15" aria-label="Indietro di 15 secondi">-15</button>
+        <button type="button" class="btn-skip" id="btn-fwd15" aria-label="Avanti di 15 secondi">+15</button>
+
+        <div class="seek-wrap">
+          <input type="range" id="seek-bar" class="seek-slider" min="0" max="100" value="0" step="0.1" aria-label="Avanzamento audio" />
+          <div class="time-row">
+            <span id="time-current">0:00</span>
+            <span id="time-total">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-secondary">
+        <div class="speed-group" role="group" aria-label="Velocità di riproduzione">
+          <button type="button" class="speed-btn active" data-rate="1">1x</button>
+          <button type="button" class="speed-btn" data-rate="1.25">1.25x</button>
+          <button type="button" class="speed-btn" data-rate="1.5">1.5x</button>
+        </div>
+
+        <a id="btn-download-mp3" class="download-btn" href="audio/podcast_latest.mp3" download="briefing_sanita.mp3">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Scarica MP3
+        </a>
+      </div>
+
+      <details class="transcript-box" id="transcript-details">
+        <summary>Leggi la trascrizione del briefing</summary>
+        <div class="transcript-content" id="transcript-body">
+          <p>Trascrizione in caricamento...</p>
+        </div>
+        <div class="transcript-meta" id="transcript-meta"></div>
+      </details>
+    </section>
+
+    <div id="day-notice" class="day-notice hidden" role="note"></div>
+
+    <!-- RICERCA E FILTRI RAPIDI -->
+    <section class="controls-section" aria-label="Ricerca e filtri">
+      <div class="search-wrap">
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="search-input" class="search-input" placeholder="Cerca norma, DM 77, manovra, ente..." autocomplete="off" aria-label="Cerca nel briefing" />
+        <button type="button" id="search-clear" class="search-clear hidden" aria-label="Pulisci ricerca">&times;</button>
+      </div>
+
+      <div class="chip-row-label">Categoria</div>
+      <div class="chip-scroll" id="category-chips" role="tablist" aria-label="Filtra per categoria"></div>
+
+      <div class="chip-row-label">Fonte</div>
+      <div class="chip-scroll" id="source-chips" role="tablist" aria-label="Filtra per fonte"></div>
+    </section>
+
+    <!-- TOP 3 PRIORITÀ DEL GIORNO -->
+    <main>
+      <section id="top3-section" aria-labelledby="top3-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="top3-heading">Top 3 Priorità del Giorno</h2>
+          <span class="section-count" id="top3-count">3 selezioni</span>
+        </div>
+        <div class="news-list" id="top3-list"></div>
+      </section>
+
+      <!-- FEED COMPLETO -->
+      <section aria-labelledby="feed-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="feed-heading">Feed Completo</h2>
+          <span class="section-count" id="feed-count">0 notizie</span>
+        </div>
+        <div class="news-list" id="feed-list"></div>
+      </section>
+
+      <!-- ARCHIVIO ULTIMI 7 GIORNI -->
+      <section id="archive-section" aria-labelledby="archive-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="archive-heading">Archivio ultimi 7 giorni</h2>
+          <span class="section-count" id="archive-count"></span>
+        </div>
+        <div class="archive-list" id="archive-list"></div>
+      </section>
+    </main>
+
+    <!-- DIAGNOSTICA FONTI -->
+    <footer class="diag-footer">
+      <details class="diag-details" id="diag-details">
+        <summary>
+          <span style="display:inline-flex;align-items:center;">
+            <span class="status-dot dot-ok" id="diag-dot"></span>
+            <span id="diag-summary">Stato fonti in caricamento...</span>
+          </span>
+          <span style="font-size:11.5px;color:var(--ink-muted);">Dettagli ▾</span>
+        </summary>
+        <div class="diag-list" id="diag-list"></div>
+      </details>
+      <p class="footer-legal">
+        Ogni notizia rimanda alla fonte originale verificata. Nessun aggiramento paywall: per le testate ad accesso riservato sono mostrati solo titolo, data e sintesi pubblica.
+      </p>
+    </footer>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

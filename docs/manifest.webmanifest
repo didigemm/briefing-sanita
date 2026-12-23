@@ -1,0 +1,31 @@
+{
+  "name": "Briefing Direzione Sanitaria",
+  "short_name": "Briefing SSN",
+  "description": "Briefing decisionale quotidiano e podcast (max 3 min) sul management sanitario e politiche del SSN italiano.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B1117",
+  "theme_color": "#0B6E6E",
+  "lang": "it-IT",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

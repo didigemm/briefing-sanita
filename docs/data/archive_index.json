@@ -1,0 +1,12 @@
+{
+  "giorni": [
+    {
+      "data": "2026-12-23",
+      "totale_notizie": 34,
+      "aggiornato_alle": "19:14 CET",
+      "file": "data/archive/2026-12-23.json",
+      "audio_file": "audio/archive/podcast_2026-12-23.mp3",
+      "durata_formattata": "2:19"
+    }
+  ]
+}
